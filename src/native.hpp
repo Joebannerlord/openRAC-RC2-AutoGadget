@@ -15,34 +15,34 @@ using openrac::gaddr;
 using openrac::Memory;
 
 // Going Commando USA v1.01. Resolve native functions against the active overlay before calling them.
-constexpr gaddr pad = 0x138180;
-constexpr gaddr hero = 0x189E20;
-constexpr gaddr hand_attachment_position = hero + 0xC80;
-constexpr gaddr held_moby = hero + 0x1220;
-constexpr gaddr held_trigger = hero + 0x1230;
-constexpr gaddr melee_active = hero + 0x1239;
-constexpr gaddr wrench_thrown = hero + 0x123A;
-constexpr gaddr held_age = hero + 0x1240;
-constexpr gaddr held_ready = hero + 0x1244;
-constexpr gaddr held_item = hero + 0x1248;
-constexpr gaddr cached_lock_target = hero + 0x1450;
-constexpr gaddr vehicle = hero + 0x1830;
-constexpr gaddr hero_moby = hero + 0x2290;
-constexpr gaddr hero_state = hero + 0x2294;
-constexpr gaddr hero_group = hero + 0x229C;
-constexpr gaddr hero_body = hero + 0x22B4;
-constexpr gaddr no_menu = hero + 0x22B7;
-constexpr gaddr item_in_use = hero + 0x22B8;
-constexpr gaddr no_item = hero + 0x22BC;
-constexpr gaddr no_update = hero + 0x22BD;
-constexpr gaddr item_tucked = hero + 0x22BF;
-constexpr gaddr equip_request = hero + 0x22C8;
-constexpr gaddr selected_item = hero + 0x22E4;
-constexpr gaddr health = hero + 0x24CC;
-constexpr gaddr raised_arm = hero + 0x24EC;
-constexpr gaddr tractor_latch = hero + 0x5C0;
-constexpr gaddr owned_items = 0x1A7AF8;
-constexpr gaddr remembered_item = 0x1A7398;
+inline gaddr pad = 0x138180;
+inline gaddr hero = 0x189E20;
+inline gaddr hand_attachment_position = hero + 0xC80;
+inline gaddr held_moby = hero + 0x1220;
+inline gaddr held_trigger = hero + 0x1230;
+inline gaddr melee_active = hero + 0x1239;
+inline gaddr wrench_thrown = hero + 0x123A;
+inline gaddr held_age = hero + 0x1240;
+inline gaddr held_ready = hero + 0x1244;
+inline gaddr held_item = hero + 0x1248;
+inline gaddr cached_lock_target = hero + 0x1450;
+inline gaddr vehicle = hero + 0x1830;
+inline gaddr hero_moby = hero + 0x2290;
+inline gaddr hero_state = hero + 0x2294;
+inline gaddr hero_group = hero + 0x229C;
+inline gaddr hero_body = hero + 0x22B4;
+inline gaddr no_menu = hero + 0x22B7;
+inline gaddr item_in_use = hero + 0x22B8;
+inline gaddr no_item = hero + 0x22BC;
+inline gaddr no_update = hero + 0x22BD;
+inline gaddr item_tucked = hero + 0x22BF;
+inline gaddr equip_request = hero + 0x22C8;
+inline gaddr selected_item = hero + 0x22E4;
+inline gaddr health = hero + 0x24CC;
+inline gaddr raised_arm = hero + 0x24EC;
+inline gaddr tractor_latch = hero + 0x5C0;
+inline gaddr owned_items = 0x1A7AF8;
+inline gaddr remembered_item = 0x1A7398;
 constexpr gaddr moby_position = 0x10;
 constexpr gaddr moby_state = 0x20;
 constexpr gaddr moby_class_data = 0x24;
@@ -52,8 +52,42 @@ constexpr gaddr moby_pvars = 0x68;
 constexpr gaddr moby_collision = 0x98;
 constexpr gaddr moby_class = 0xAA;
 constexpr gaddr moby_uid = 0xB2;
-constexpr gaddr pad_lock = pad + 0x1CC;
-constexpr gaddr pad_held = pad + 0x1A0;
+inline gaddr pad_lock = pad + 0x1CC;
+inline gaddr pad_held = pad + 0x1A0;
+inline void select_addresses(std::string_view version) {
+    const bool pal = version == "pal";
+    pad = pal ? 0x138200 : 0x138180;
+    hero = pal ? 0x189EA0 : 0x189E20;
+    hand_attachment_position = hero + 0xC80;
+    held_moby = hero + 0x1220;
+    held_trigger = hero + 0x1230;
+    melee_active = hero + 0x1239;
+    wrench_thrown = hero + 0x123A;
+    held_age = hero + 0x1240;
+    held_ready = hero + 0x1244;
+    held_item = hero + 0x1248;
+    cached_lock_target = hero + 0x1450;
+    vehicle = hero + 0x1830;
+    hero_moby = hero + 0x2290;
+    hero_state = hero + 0x2294;
+    hero_group = hero + 0x229C;
+    hero_body = hero + 0x22B4;
+    no_menu = hero + 0x22B7;
+    item_in_use = hero + 0x22B8;
+    no_item = hero + 0x22BC;
+    no_update = hero + 0x22BD;
+    item_tucked = hero + 0x22BF;
+    equip_request = hero + 0x22C8;
+    selected_item = hero + 0x22E4;
+    health = hero + 0x24CC;
+    raised_arm = hero + 0x24EC;
+    tractor_latch = hero + 0x5C0;
+    owned_items = pal ? 0x1A7B80 : version == "ntsc2" ? 0x1A7B00 : 0x1A7AF8;
+    remembered_item = pal ? 0x1A7418 : 0x1A7398;
+    pad_lock = pad + 0x1CC;
+    pad_held = pad + 0x1A0;
+}
+
 constexpr std::uint32_t circle = 0x20;
 constexpr int wrench = 10;
 
@@ -158,6 +192,38 @@ template<typename Fn>
 Fn active_function(openrac::Mod& mod, const char* symbol, gaddr address) {
     if (!address) {
         return nullptr;
+    }
+    if (mod.version() == "ntsc2") {
+        struct Name { const char* original; const char* revised; };
+        static constexpr Name names[] = {
+            {"func_002AD860", "func_002AE6C8"},
+            {"func_00315C78", "func_00316A78"},
+            {"func_L00_002AE888", "func_L00_002AE900"},
+            {"func_002761F8", "func_00276208"},
+            {"func_L00_002AE388", "func_L00_002AE400"},
+            {"func_002FDF40", "func_L00_0037E328"},
+            {"func_002FE5A0", "func_002FF430"},
+            {"func_0029FCC0", "func_002A0AF8"},
+            {"func_003004B0", "func_00301340"},
+            {"func_L00_003B8E58", "func_L00_003BA2A0"},
+        };
+        for (const auto& name : names) if (std::strcmp(symbol, name.original) == 0) { symbol = name.revised; break; }
+    }
+    if (mod.version() == "pal") {
+        struct Name { const char* original; const char* revised; };
+        static constexpr Name names[] = {
+            {"func_002AD860", "func_002AE3C0"},
+            {"func_00315C78", "func_00317168"},
+            {"func_L00_002AE888", "func_L00_002AE770"},
+            {"func_002761F8", "func_00276098"},
+            {"func_L00_002AE388", "func_L00_002AE270"},
+            {"func_002FDF40", "func_L00_0037FC20"},
+            {"func_002FE5A0", "func_002FF5F8"},
+            {"func_0029FCC0", "func_002A0680"},
+            {"func_003004B0", "func_00301608"},
+            {"func_L00_003B8E58", "func_L00_003BCA00"},
+        };
+        for (const auto& name : names) if (std::strcmp(symbol, name.original) == 0) { symbol = name.revised; break; }
     }
     const auto named = mod.function<Fn>(symbol);
     if (!named) {

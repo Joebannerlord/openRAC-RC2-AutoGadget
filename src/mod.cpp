@@ -48,10 +48,11 @@ struct Player {
 Player player(openrac::Mod& mod) {
     Player p{mod.play_status()};
     const auto level = p.status.level;
-    if (level < 0 || level >= std::size(levels) || mod.loaded_level() != level || !levels[level].equip) {
+    const auto* disc_levels = mod.version() == "pal" ? levels_pal : mod.version() == "ntsc2" ? levels_ntsc2 : levels;
+    if (level < 0 || level >= std::size(levels) || mod.loaded_level() != level || !disc_levels[level].equip) {
         return p;
     }
-    p.level = &levels[level];
+    p.level = &disc_levels[level];
     const auto mem = mod.memory();
     p.actor = mem.read<gaddr>(hero_moby);
     p.body = mem.read<std::uint8_t>(hero_body);
@@ -84,7 +85,7 @@ void circle_report(Report report, bool down) {
 class Controls {
 public:
     Controls(openrac::Mod& mod, int thermanator_delay)
-        : mod_(mod), thermanator_delay_ticks_(thermanator_delay * game_ticks_per_second) {}
+        : mod_(mod), thermanator_delay_ticks_(thermanator_delay * (mod.version() == "pal" ? 50 : game_ticks_per_second)) {}
 
     int stock_equip(openrac::Original<int(int)> original, int item) {
         const int result = original(item);
@@ -345,8 +346,9 @@ private:
     }
 
     bool same_program(const Player& p) const {
+        const auto* disc_levels = mod_.version() == "pal" ? levels_pal : mod_.version() == "ntsc2" ? levels_ntsc2 : levels;
         return level_ && p.status.loads == loads_
-            && mod_.loaded_level() == static_cast<int>(level_ - levels);
+            && mod_.loaded_level() == static_cast<int>(level_ - disc_levels);
     }
 
     void validate(const Player& p) {
@@ -522,10 +524,11 @@ bool is_first_enabled(const std::string& folder) {
 }
 
 void load(openrac::Mod& mod) {
-    if (mod.game() != "rac2" || mod.version() != "ntsc" || mod.openrac_version() != "1.1.0"
+    if (mod.game() != "rac2" || (mod.version() != "ntsc" && mod.version() != "ntsc2" && mod.version() != "pal") || mod.openrac_version() != "1.1.0"
         || !mod.has_play()) {
-        throw openrac::Error("Auto Gadgets requires Going Commando USA v1.01 on OpenRAC 1.1.0");
+        throw openrac::Error("Auto Gadgets requires a supported Going Commando disc on OpenRAC 1.1.0");
     }
+    select_addresses(mod.version());
     if (!is_first_enabled(mod.plugins_folder())) {
         throw openrac::Error("Move Auto Gadgets to the first enabled position in the RAC2 Mods list");
     }
@@ -540,4 +543,4 @@ void load(openrac::Mod& mod) {
 
 } // namespace
 
-OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.5", load)
+OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.6", load)

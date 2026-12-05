@@ -62,6 +62,8 @@ std::vector<std::uint8_t> ram(0x400000);
 Memory mem(ram.data());
 openrac_play_status status{};
 int overlay = 1;
+bool pal_test = false;
+const Level* test_levels = levels;
 int native_equip_calls = 0;
 int shots = 0;
 int gadget_starts = 0;
@@ -119,7 +121,7 @@ int line(gaddr from, gaddr to, int flags, gaddr ignore, gaddr impacts) {
     if (flags == 2) {
         check(to == hero + 0xE0 && ignore == object, "Tractor Beam uses the native LOS endpoints");
     }
-    mem.write<gaddr>(levels[overlay].collision_data + 0x18, 0);
+    mem.write<gaddr>(test_levels[overlay].collision_data + 0x18, 0);
     return blocked;
 }
 
@@ -168,6 +170,33 @@ gaddr find_receiver(gaddr from, gaddr direction, gaddr prior, float a, float b, 
 void native_throw() {}
 
 void* symbol(const char* name) {
+    struct Alias { const char* actual; const char* original; };
+    static constexpr Alias aliases[] = {
+        {"func_002AE6C8", "func_002AD860"},
+        {"func_00316A78", "func_00315C78"},
+        {"func_L00_002AE900", "func_L00_002AE888"},
+        {"func_00276208", "func_002761F8"},
+        {"func_L00_002AE400", "func_L00_002AE388"},
+        {"func_L00_0037E328", "func_002FDF40"},
+        {"func_002FF430", "func_002FE5A0"},
+        {"func_002A0AF8", "func_0029FCC0"},
+        {"func_00301340", "func_003004B0"},
+        {"func_L00_003BA2A0", "func_L00_003B8E58"},
+        {"func_002AE3C0", "func_002AD860"},
+        {"func_00317168", "func_00315C78"},
+        {"func_L00_002AE770", "func_L00_002AE888"},
+        {"func_00276098", "func_002761F8"},
+        {"func_L00_002AE270", "func_L00_002AE388"},
+        {"func_L00_0037FC20", "func_002FDF40"},
+        {"func_002FF5F8", "func_002FE5A0"},
+        {"func_002A0680", "func_0029FCC0"},
+        {"func_00301608", "func_003004B0"},
+        {"func_L00_003BCA00", "func_L00_003B8E58"},
+        {"func_L00_002BA610", "func_L00_002BA508"},
+        {"func_L00_002BA480", "func_L00_002BA508"},
+    };
+    for (const auto& alias : aliases) if (!std::strcmp(name, alias.actual)) { name = alias.original; break; }
+
     if (!std::strcmp(name, "func_002AD860")) return reinterpret_cast<void*>(&equip_entry);
     if (!std::strcmp(name, "func_00315C78")) return reinterpret_cast<void*>(&find_dynamo);
     if (!std::strcmp(name, "func_L00_002AE888")) return reinterpret_cast<void*>(&find_tractor);
@@ -183,7 +212,7 @@ void* symbol(const char* name) {
 }
 
 void* address(gaddr code) {
-    const auto& l = levels[overlay];
+    const auto& l = test_levels[overlay];
     if (wrong_address && code == l.dynamo_search) return reinterpret_cast<void*>(&native_throw);
     if (code == l.equip) return symbol("func_002AD860");
     if (code == l.dynamo_search) return symbol("func_00315C78");
@@ -245,7 +274,7 @@ void target_for(Kind kind) {
         mem.write(object + moby_drawn, std::uint8_t{1});
         mem.write(object_pvars + 0x3B1, std::uint8_t{0x80});
         mem.write(object_pvars + 0x20, 1.0f);
-        mem.write<Vec>(levels[overlay].camera_forward, {1.0f, 0.0f, 0.0f, 0.0f});
+        mem.write<Vec>(test_levels[overlay].camera_forward, {1.0f, 0.0f, 0.0f, 0.0f});
     }
 }
 
@@ -319,9 +348,9 @@ void reset(int level, int prior, Adapter adapter) {
     mem.write(owned_items + adapter.item, std::uint8_t{1});
     mem.write(hero + 0x98, 0.25f);
     mem.write(hero + 0x340, 1);
-    if (levels[level].moby_base) {
-        mem.write(levels[level].moby_base, object);
-        mem.write(levels[level].moby_end, obstruction + 0x100);
+    if (test_levels[level].moby_base) {
+        mem.write(test_levels[level].moby_base, object);
+        mem.write(test_levels[level].moby_end, obstruction + 0x100);
     }
     draw(prior);
     target_for(adapter.kind);
@@ -351,7 +380,9 @@ void dynamo_and_wrench() {
     step();
     check(gadget_starts == 0, "tap waits for the queued native equip");
     finish_equip(1);
-    check(step()[11] == 255 && gadget_starts == 1, "Dynamo replays one buffered tap");
+    const auto replay = step();
+    if (replay[11] != 255 || gadget_starts != 1) std::cerr << "replay=" << int(replay[11]) << " starts=" << gadget_starts << " request=" << mem.read<int>(equip_request) << " searches=" << native_searches << "\n";
+    check(replay[11] == 255 && gadget_starts == 1, "Dynamo replays one buffered tap");
     step();
     mem.write(hand + moby_state, std::uint8_t{1});
     step();
@@ -471,7 +502,7 @@ void thermanator(int return_delay_seconds) {
     reset(4, 30, adapters[2]);
     mem.write<Vec>(hero + 0xC80, {1.0f, 0.5f, 1.25f, 1.0f});
     mem.write<Vec>(hero + 0x1200, {90.0f, 91.0f, 92.0f, 1.0f});
-    mem.write<std::uint32_t>(levels[overlay].collision_data + 0x18, 0x1234);
+    mem.write<std::uint32_t>(test_levels[overlay].collision_data + 0x18, 0x1234);
     blocked = true;
     check(step(fire_button)[11] == 255 && native_equip_calls == 0, "blocked water keeps stock Circle");
     step();
@@ -502,7 +533,7 @@ void thermanator(int return_delay_seconds) {
     check(gadget_starts == 2 && native_equip_calls == 1,
         "fresh hold during the delay targets ice and resumes without another equip");
 
-    const int delay_ticks = return_delay_seconds * 60;
+    const int delay_ticks = return_delay_seconds * (pal_test ? 50 : 60);
     for (int tick = 1; tick < delay_ticks; ++tick) {
         step();
         check(mem.read<int>(equip_request) == 0 && hand_state(mem, hand) == 2,
@@ -533,7 +564,7 @@ void hypnomatic() {
     step();
     target_for(Kind::hypnomatic);
     mem.write(cached_lock_target, object);
-    mem.write<Vec>(levels[overlay].camera_forward, {-1.0f, 0.0f, 0.0f, 0.0f});
+    mem.write<Vec>(test_levels[overlay].camera_forward, {-1.0f, 0.0f, 0.0f, 0.0f});
     check(step(fire_button)[11] == 255 && native_equip_calls == 0,
         "cached Hypnomatic target outside the aim cone preserves stock Circle");
     step();
@@ -558,7 +589,7 @@ void hypnomatic() {
     mem.write(hand_pvars, object);
     check(step(fire_button)[11] == 255 && gadget_starts == 1, "Hypnomatic replays Circle after receiver lock");
     check(step(fire_button)[11] == 255, "in-view receiver remains eligible before capture");
-    mem.write(levels[overlay].capture, 1);
+    mem.write(test_levels[overlay].capture, 1);
     step();
     check(mem.read<int>(equip_request) == 0, "capture transition retains the Hypnomatic after release");
     mem.write(hero_body, std::uint8_t{4});
@@ -570,7 +601,7 @@ void hypnomatic() {
     mem.write(hero_body, std::uint8_t{0});
     mem.write(hero_moby, actor);
     mem.write(health, 4);
-    mem.write(levels[overlay].capture, 0);
+    mem.write(test_levels[overlay].capture, 0);
     for (int tick = 0; tick < 4; ++tick) step();
     check(mem.read<int>(equip_request) == 30, "natural return to Ratchet restores the previous item");
 }
@@ -598,8 +629,12 @@ int wmain(int argc, wchar_t** argv) {
 #else
 int main(int argc, char** argv) {
 #endif
-    check(argc == 3 || argc == 4, "expected paths to both packaged plugins and optional return delay");
-    static const int configured_delay = argc == 4 ? std::stoi(argv[3]) : 0;
+    check(argc >= 3 && argc <= 5, "expected paths to both packaged plugins and optional return delay");
+    static const int configured_delay = argc >= 4 ? std::stoi(argv[3]) : 0;
+    const bool us2 = argc == 5 && std::filesystem::path(argv[4]).string() == "ntsc2";
+    pal_test = argc == 5 && std::filesystem::path(argv[4]).string() == "pal";
+    test_levels = pal_test ? levels_pal : us2 ? levels_ntsc2 : levels;
+    select_addresses(pal_test ? "pal" : us2 ? "ntsc2" : "ntsc");
     const auto auto_plugin = load_library(argv[1]);
     const auto wrench_plugin = load_library(argv[2]);
     check(auto_plugin && wrench_plugin, "loading the two packaged plugins");
@@ -611,7 +646,7 @@ int main(int argc, char** argv) {
     info.size = sizeof info;
     query(&info);
     check(info.api_major == 1 && info.api_minor == 14 && !std::strcmp(info.id, "rac2-auto-gadgets")
-        && !std::strcmp(info.version, "0.1.5"), "Auto Gadgets metadata matches manifest");
+        && !std::strcmp(info.version, "0.1.6"), "Auto Gadgets metadata matches manifest");
 
     const auto scenario = std::filesystem::path(argv[2]).stem().string() + "-" + std::to_string(configured_delay);
     fixture = (std::filesystem::current_path() / "input-order-fixture" / scenario).string();
@@ -664,9 +699,9 @@ int main(int argc, char** argv) {
     check(auto_load(&api, auto_mod) != 0 && !failure.empty() && pad_hooks.empty(),
         "reversed order refuses before registering any input callback");
     write_list("rac2-auto-gadgets", "rac2-contextual-wrench");
-    api.version = "ntsc2";
-    check(auto_load(&api, auto_mod) != 0 && pad_hooks.empty(), "other disc revision refuses");
-    api.version = "ntsc";
+    api.version = "unsupported";
+    check(auto_load(&api, auto_mod) != 0 && pad_hooks.empty(), "unknown disc revision refuses");
+    api.version = pal_test ? "pal" : us2 ? "ntsc2" : "ntsc";
     failure.clear();
     check(auto_load(&api, auto_mod) == 0 && wrench_load(&api, wrench_mod) == 0
         && failure.empty() && pad_hooks.size() == 2 && frame_hooks.size() == 2, "both plugins load in order");

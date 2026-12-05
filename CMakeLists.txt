@@ -24,7 +24,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(mod_target rac2_auto_gadgets_015)
+set(mod_target rac2_auto_gadgets_016)
 openrac_add_mod(${mod_target} MANIFEST openrac-mod.json SOURCES src/mod.cpp src/common/json.cpp)
 target_include_directories(${mod_target} PRIVATE src)
 get_target_property(package_dir ${mod_target} OPENRAC_MOD_PACKAGE_DIR)
@@ -45,5 +45,11 @@ if(BUILD_TESTING AND WRENCH_TEST_PLUGIN)
     add_test(NAME auto_gadgets_delay_${delay} COMMAND plugin_test
       "${package_dir}/lib/${OPENRAC_MOD_PLATFORM}/$<TARGET_FILE_NAME:${mod_target}>"
       "${WRENCH_TEST_PLUGIN}" ${delay})
+    add_test(NAME auto_gadgets_ntsc2_delay_${delay} COMMAND plugin_test
+      "${package_dir}/lib/${OPENRAC_MOD_PLATFORM}/$<TARGET_FILE_NAME:${mod_target}>"
+      "${WRENCH_TEST_PLUGIN}" ${delay} ntsc2)
+    add_test(NAME auto_gadgets_pal_delay_${delay} COMMAND plugin_test
+      "${package_dir}/lib/${OPENRAC_MOD_PLATFORM}/$<TARGET_FILE_NAME:${mod_target}>"
+      "${WRENCH_TEST_PLUGIN}" ${delay} pal)
   endforeach()
 endif()
