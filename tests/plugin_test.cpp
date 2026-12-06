@@ -646,7 +646,7 @@ int main(int argc, char** argv) {
     info.size = sizeof info;
     query(&info);
     check(info.api_major == 1 && info.api_minor == 14 && !std::strcmp(info.id, "rac2-auto-gadgets")
-        && !std::strcmp(info.version, "0.1.6"), "Auto Gadgets metadata matches manifest");
+        && !std::strcmp(info.version, "0.1.7"), "Auto Gadgets metadata matches manifest");
 
     const auto scenario = std::filesystem::path(argv[2]).stem().string() + "-" + std::to_string(configured_delay);
     fixture = (std::filesystem::current_path() / "input-order-fixture" / scenario).string();
@@ -660,10 +660,11 @@ int main(int argc, char** argv) {
     openrac_api api{};
     api.size = sizeof api;
     api.api_major = 1;
-    api.api_minor = 20;
+    const auto* host_version = std::getenv("OPENRAC_TEST_HOST_VERSION");
+    api.openrac_version = host_version ? host_version : "1.2.0";
+    api.api_minor = std::strcmp(api.openrac_version, "1.2.0") == 0 ? 42 : 20;
     api.game = "rac2";
     api.version = "ntsc";
-    api.openrac_version = "1.1.0";
     api.platform = platform;
     api.memory = ram.data();
     api.fail = [](openrac_mod*, const char* message) { failure = message; };
@@ -702,6 +703,10 @@ int main(int argc, char** argv) {
     api.version = "unsupported";
     check(auto_load(&api, auto_mod) != 0 && pad_hooks.empty(), "unknown disc revision refuses");
     api.version = pal_test ? "pal" : us2 ? "ntsc2" : "ntsc";
+    const auto* supported_host = api.openrac_version;
+    api.openrac_version = "99.0.0";
+    check(auto_load(&api, auto_mod) != 0 && pad_hooks.empty(), "unverified host version refuses");
+    api.openrac_version = supported_host;
     failure.clear();
     check(auto_load(&api, auto_mod) == 0 && wrench_load(&api, wrench_mod) == 0
         && failure.empty() && pad_hooks.size() == 2 && frame_hooks.size() == 2, "both plugins load in order");

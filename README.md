@@ -2,7 +2,7 @@
 
 Press Circle at a compatible target to use an owned gadget from your current loadout. The mod briefly equips the gadget, uses the game's own targeting and activation, and restores your previous equipment.
 
-Supports **OpenRAC 1.1.0 on Windows and Linux x86-64** with **Going Commando USA v1.01 and v2.00** (`SCUS-97268`) and **Locked and Loaded PAL** (`SCES-51607`). The plugin uses OpenRAC mod API 1.14.
+Targets **OpenRAC 1.1.0 and 1.2.0 on Windows and Linux x86-64** with **Going Commando USA v1.01 and v2.00** (`SCUS-97268`) and **Locked and Loaded PAL** (`SCES-51607`). The plugin uses OpenRAC mod API 1.14.
 
 ## Install
 

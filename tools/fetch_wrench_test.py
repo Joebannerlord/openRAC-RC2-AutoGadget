@@ -10,15 +10,15 @@ import urllib.request
 from zipfile import ZipFile
 
 RELEASE_URL = "https://github.com/Joebannerlord/openRAC-RC2-contextual-wrench-throw/releases/download"
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 ARCHIVES = {
     "windows-x86_64": (
-        "rac2_contextual_wrench_013.dll",
-        "b69f58d0087e537b06f82495d1430056b786cb600244b9183da3b47ac8a3fb44",
+        "rac2_contextual_wrench_014.dll",
+        "6d1a4cc54010360da481ce11e3a01c13e3bd14eaf7ef2fd7efc9bfbc84795ba4",
     ),
     "linux-x86_64": (
-        "rac2_contextual_wrench_013.so",
-        "7683ffaf0b22be92ca5411989b371df0bfe1171e640ecc88b18ae634bd3d4c43",
+        "rac2_contextual_wrench_014.so",
+        "7938e892c97a255afc60fcba81ac3993ebf418623452bd81483adb750e20f441",
     ),
 }
 

@@ -524,9 +524,13 @@ bool is_first_enabled(const std::string& folder) {
 }
 
 void load(openrac::Mod& mod) {
-    if (mod.game() != "rac2" || (mod.version() != "ntsc" && mod.version() != "ntsc2" && mod.version() != "pal") || mod.openrac_version() != "1.1.0"
+    if (mod.game() != "rac2" || (mod.version() != "ntsc" && mod.version() != "ntsc2" && mod.version() != "pal")
         || !mod.has_play()) {
-        throw openrac::Error("Auto Gadgets requires a supported Going Commando disc on OpenRAC 1.1.0");
+        throw openrac::Error("Auto Gadgets requires Going Commando USA v1.01, USA v2.00, or PAL");
+    }
+    const auto host_version = mod.openrac_version();
+    if (host_version != "1.1.0" && host_version != "1.2.0") {
+        throw openrac::Error("Auto Gadgets supports OpenRAC 1.1.0 and 1.2.0");
     }
     select_addresses(mod.version());
     if (!is_first_enabled(mod.plugins_folder())) {
@@ -543,4 +547,4 @@ void load(openrac::Mod& mod) {
 
 } // namespace
 
-OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.6", load)
+OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.7", load)

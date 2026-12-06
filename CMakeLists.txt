@@ -24,7 +24,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(mod_target rac2_auto_gadgets_016)
+set(mod_target rac2_auto_gadgets_017)
 openrac_add_mod(${mod_target} MANIFEST openrac-mod.json SOURCES src/mod.cpp src/common/json.cpp)
 target_include_directories(${mod_target} PRIVATE src)
 get_target_property(package_dir ${mod_target} OPENRAC_MOD_PACKAGE_DIR)
