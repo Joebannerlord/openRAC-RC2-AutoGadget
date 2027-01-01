@@ -5,6 +5,7 @@
 import argparse
 import hashlib
 import io
+import os
 from pathlib import Path
 import urllib.request
 from zipfile import ZipFile
@@ -25,8 +26,17 @@ ARCHIVES = {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("platform", choices=ARCHIVES)
+    parser.add_argument("platform", choices=[*ARCHIVES, "macos-x86_64", "macos-arm64", "android-arm64"])
     platform = parser.parse_args().platform
+    local = os.environ.get("WRENCH_TEST_PLUGIN")
+    if local:
+        path = Path(local).expanduser().resolve()
+        if not path.is_file():
+            raise SystemExit(f"WRENCH_TEST_PLUGIN is not a file: {path}")
+        print(path)
+        return
+    if platform not in ARCHIVES:
+        raise SystemExit("Set WRENCH_TEST_PLUGIN to a locally built matching plugin for this platform")
     library, sha256 = ARCHIVES[platform]
     archive_name = f"rac2-contextual-wrench-{VERSION}-{platform}.zip"
     dest = Path(__file__).resolve().parents[1] / ".test-deps" / platform / library

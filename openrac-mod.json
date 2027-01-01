@@ -2,19 +2,34 @@
   "format": 2,
   "id": "rac2-auto-gadgets",
   "name": "Auto Gadgets",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "author": "Joebannerlord",
   "description": "Use Circle to temporarily equip the Dynamo, Tractor Beam, Thermanator, or Hypnomatic at eligible targets.",
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/Joebannerlord/openRAC-RC2-AutoGadget",
   "api": "1.14",
-  "games": { "rac2": ["ntsc", "ntsc2", "pal"] },
-  "plugin": {
-    "windows-x86_64": "lib/windows-x86_64/rac2_auto_gadgets_017.dll",
-    "linux-x86_64": "lib/linux-x86_64/rac2_auto_gadgets_017.so"
+  "games": {
+    "rac2": [
+      "ntsc",
+      "ntsc2",
+      "pal"
+    ]
   },
-  "hooks": ["rac2.item.equip"],
-  "load": { "before": ["rac2-contextual-wrench"] },
+  "plugin": {
+    "windows-x86_64": "lib/windows-x86_64/rac2_auto_gadgets_018.dll",
+    "linux-x86_64": "lib/linux-x86_64/rac2_auto_gadgets_018.so",
+    "macos-x86_64": "lib/macos-x86_64/rac2_auto_gadgets_018.dylib",
+    "macos-arm64": "lib/macos-arm64/rac2_auto_gadgets_018.dylib",
+    "android-arm64": "lib/android-arm64/rac2_auto_gadgets_018.so"
+  },
+  "hooks": [
+    "rac2.item.equip"
+  ],
+  "load": {
+    "before": [
+      "rac2-contextual-wrench"
+    ]
+  },
   "settings": [
     {
       "key": "thermanator_return_delay",

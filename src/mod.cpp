@@ -547,4 +547,4 @@ void load(openrac::Mod& mod) {
 
 } // namespace
 
-OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.7", load)
+OPENRAC_MOD_CPP("rac2-auto-gadgets", "0.1.8", load)

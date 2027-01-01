@@ -29,7 +29,13 @@ using Library = HMODULE;
 constexpr char platform[] = "windows-x86_64";
 #else
 using Library = void*;
+#if defined(__APPLE__) && defined(__aarch64__)
+constexpr char platform[] = "macos-arm64";
+#elif defined(__APPLE__)
+constexpr char platform[] = "macos-x86_64";
+#else
 constexpr char platform[] = "linux-x86_64";
+#endif
 #endif
 
 Library load_library(const std::filesystem::path& path) {
@@ -646,7 +652,7 @@ int main(int argc, char** argv) {
     info.size = sizeof info;
     query(&info);
     check(info.api_major == 1 && info.api_minor == 14 && !std::strcmp(info.id, "rac2-auto-gadgets")
-        && !std::strcmp(info.version, "0.1.7"), "Auto Gadgets metadata matches manifest");
+        && !std::strcmp(info.version, "0.1.8"), "Auto Gadgets metadata matches manifest");
 
     const auto scenario = std::filesystem::path(argv[2]).stem().string() + "-" + std::to_string(configured_delay);
     fixture = (std::filesystem::current_path() / "input-order-fixture" / scenario).string();

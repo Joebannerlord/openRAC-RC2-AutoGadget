@@ -2,7 +2,7 @@
 
 Press Circle at a compatible target to use an owned gadget from your current loadout. The mod briefly equips the gadget, uses the game's own targeting and activation, and restores your previous equipment.
 
-Targets **OpenRAC 1.1.0 and 1.2.0 on Windows and Linux x86-64** with **Going Commando USA v1.01 and v2.00** (`SCUS-97268`) and **Locked and Loaded PAL** (`SCES-51607`). The plugin uses OpenRAC mod API 1.14.
+Targets **OpenRAC 1.1.0 and 1.2.0 on Windows and Linux x86-64, macOS x86-64 and arm64, and Android arm64** with **Going Commando USA v1.01 and v2.00** (`SCUS-97268`) and **Locked and Loaded PAL** (`SCES-51607`). The plugin uses OpenRAC mod API 1.14.
 
 ## Install
 
@@ -60,7 +60,7 @@ ctest --test-dir build --output-on-failure
 cmake --build build --target release_zip
 ```
 
-The Wrench plugin is an optional dependency for the offline tests. You can omit its fetch and CMake setting to build Auto Gadgets by itself. The tests use simulated game state, and the SDK writes the platform ZIP to `build/dist/`.
+The Wrench plugin is an optional dependency for the offline tests. For tests against the matching current Wrench build, set `WRENCH_TEST_PLUGIN` to its locally built library before invoking the fetch helper, or pass the absolute library path directly to CMake. Without that environment variable the helper downloads the pinned 0.1.4 release on Windows or Linux; macOS and Android require a local library. You can omit the dependency and CMake setting to build Auto Gadgets by itself. The tests use simulated game state, and the SDK writes the platform ZIP to `build/dist/`.
 
 ## Credits and license
 
@@ -70,3 +70,5 @@ The Wrench plugin is an optional dependency for the offline tests. You can omit 
 - Native behavior was cross-checked against the disc and the ReRAC2 project. The pad helpers were adapted from Contextual Wrench and Fire. [ReRAC2](https://github.com/re-rac/rerac2) · [Contextual Wrench and Fire](https://github.com/Joebannerlord/openRAC-RC2-contextual-wrench-throw)
 
 Auto Gadgets is licensed under [GPL-3.0-or-later](LICENSE).
+
+The build also supports macOS x86-64 and arm64 and Android arm64 (NDK API 28). Android is cross-compiled; its target binaries are not run by CTest on the build host. Native desktop builds can run CTest.
