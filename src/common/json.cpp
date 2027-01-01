@@ -7,6 +7,7 @@
 
 #include "common/json.h"
 
+#include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
